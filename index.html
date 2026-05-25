@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakistan Shoe Store AI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-color: #f3f4f6;
+            --sidebar-bg: #ffffff;
+            --chat-bg: #ffffff;
+            --user-msg: #2563eb;
+            --bot-msg: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            height: 100vh;
+            color: #1f2937;
+        }
+
+        /* --- SIDEBAR DASHBOARD --- */
+        .sidebar {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e5e7eb;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .brand-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .cart-container {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            position: relative; 
+        }
+
+        .remove-item {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+        
+        .remove-item:hover {
+            color: #b91c1c;
+        }
+
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-align: right;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #1d4ed8; }
+
+        .tracking-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        /* --- MAIN CHAT AREA --- */
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+            position: relative;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 60%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message.bot { background: var(--bot-msg); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .message.user { background: var(--user-msg); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        /* --- PRODUCT CARDS --- */
+        .products-grid {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap; 
+            justify-content: flex-start;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 10px;
+            width: 200px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover { transform: scale(1.02); }
+
+        .product-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .product-title { font-weight: bold; font-size: 1.1rem; margin: 0 0 5px 0; text-transform: capitalize; }
+        .product-brand { color: #6b7280; font-size: 0.9rem; text-transform: capitalize; margin-bottom: 10px; }
+        .product-price { font-weight: bold; color: #16a34a; font-size: 1.1rem; margin-bottom: 15px;}
+        
+        .add-btn {
+            background: #f1f5f9; color: var(--primary); border: 1px solid var(--primary);
+            padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: 600;
+            transition: 0.2s;
+        }
+        .add-btn:hover { background: var(--primary); color: white; }
+
+        /* --- INPUT AREA --- */
+        .input-area {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input {
+            flex-grow: 1; padding: 15px 20px; border: 1px solid #d1d5db; border-radius: 30px;
+            font-size: 1rem; outline: none; transition: border-color 0.2s;
+        }
+        .chat-input:focus { border-color: var(--primary); }
+
+        .send-btn {
+            background: var(--primary); color: white; border: none; width: 50px; height: 50px;
+            border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.2rem;
+            transition: 0.2s;
+        }
+        
+        .send-btn:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand-header"><i class="fa-solid fa-shoe-prints"></i> PK Shoes AI</div>
+        
+        <div class="section-title">🛒 Your Cart</div>
+        <div class="cart-container" id="cart-items"></div>
+        <div class="cart-total">Total: Rs <span id="cart-total-price">0</span></div>
+        <button class="btn" onclick="checkout()"><i class="fa-solid fa-credit-card"></i> Checkout Now</button>
+
+        <div style="margin-top: 40px;">
+            <div class="section-title">📦 Track Order</div>
+            <p id="last-id-display" style="font-size: 0.8rem; color: #6b7280; margin-bottom: 5px;">Last ID: None</p>
+            <input type="text" id="tracking-input" class="tracking-input" placeholder="Enter 6-digit ID">
+            <button class="btn" onclick="trackOrder()" style="background: #475569;">Track Parcel</button>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-history" id="chat-history">
+            <div class="message bot">Hello! Welcome to the Pakistan Shoe Store. 😊 How can I help you today? Try asking to "show me Nike sports shoes".</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" class="chat-input" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        let myCart = [];
+        let myTrackingId = null;
+
+        const chatHistory = document.getElementById('chat-history');
+        const userInput = document.getElementById('user-input');
+
+        function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+
+        function appendMessage(text, sender) {
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            msg.innerText = text;
+            chatHistory.appendChild(msg);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        async function sendMessage(textOverride = null) {
+            const text = textOverride || userInput.value.trim();
+            if (!text) return;
+
+            if(!textOverride) userInput.value = '';
+            appendMessage(text, 'user');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                
+                const data = await response.json();
+                appendMessage(data.reply, 'bot');
+
+                if (data.products && data.products.length > 0) {
+                    renderProducts(data.products);
+                }
+
+                if (data.tag === "checkout" && data.tracking_id) {
+                    myTrackingId = data.tracking_id;
+                    document.getElementById('last-id-display').innerText = `Last ID: ${myTrackingId}`;
+                    myCart = []; 
+                    updateCartUI();
+                }
+
+            } catch (err) {
+                appendMessage("❌ Error: Could not connect to Python Server.", 'bot');
+            }
+        }
+
+        function renderProducts(products) {
+            const grid = document.createElement('div');
+            grid.className = 'products-grid';
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                // Fixed: Image src prefix updated to '/shoes/' so Flask can fetch it from the designated folder.
+                const imgTag = p.image ? `<img src="/shoes/${p.image}" alt="${p.name}">` : `<img src="https://via.placeholder.com/200x140?text=No+Image" alt="No Image">`;
+                
+                card.innerHTML = `
+                    ${imgTag}
+                    <p class="product-title">${p.name}</p>
+                    <p class="product-brand">${p.brand} | ${p.color}</p>
+                    <p class="product-price">Rs ${p.price}</p>
+                    <button class="add-btn" onclick="addToCart(\`${p.name}\`, \`${p.brand}\`, ${p.price}, \`${p.color}\`)">Add to Cart</button>
+                `;
+                grid.appendChild(card);
+            });
+
+            chatHistory.appendChild(grid);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function addToCart(name, brand, price, color) {
+            myCart.push({ name, brand, price, color });
+            updateCartUI();
+            appendMessage(`Added ${brand} ${name} to your cart!`, 'bot');
+        }
+
+        function removeFromCart(index) {
+            myCart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total-price');
+            container.innerHTML = '';
+            let total = 0;
+
+            myCart.forEach((item, index) => {
+                total += item.price;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <i class="fa-solid fa-trash remove-item" onclick="removeFromCart(${index})" title="Remove item"></i>
+                        <strong>${item.name.toUpperCase()}</strong><br>
+                        ${item.brand.toUpperCase()} - ${item.color} <br>
+                        <span style="color:#16a34a; font-weight:bold;">Rs ${item.price}</span>
+                    </div>
+                `;
+            });
+            totalEl.innerText = total;
+        }
+
+        function checkout() {
+            if (myCart.length === 0) {
+                alert("Your cart is empty!"); return;
+            }
+            sendMessage("checkout");
+        }
+
+        function trackOrder() {
+            const input = document.getElementById('tracking-input').value;
+            if (input == myTrackingId && myTrackingId != null) {
+                alert("✅ Your parcel has been shipped and is on its way!");
+            } else {
+                alert("❌ Invalid Tracking ID or Order not placed yet.");
+            }
+        }
+    </script>
+</body>
+</html>
